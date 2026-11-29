@@ -39,7 +39,7 @@ public class GalleryController {
         String username = (String) session.getAttribute("username");
         User user = userService.getUserByUsername(username);
         if (user == null) {
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         }
 
         List<DrawingObject> otherUsersDrawings = drawingObjectService.fetchAllPublicDrawings();
@@ -55,12 +55,12 @@ public class GalleryController {
         String username = (String) session.getAttribute("username");
         User user = userService.getUserByUsername(username);
         DrawingObject fetchedDrawing = drawingObjectService.getDrawingByID(id);
-        if (fetchedDrawing == null) return "redirect:/home";
+        if (fetchedDrawing == null) return "redirect:/app/dashboard";
         Drawing_versionObject version = drawingObjectService.fetchLatestVersion(id);
         boolean authorized = fetchedDrawing.getUser_id() == user.getId() || drawingObjectService.checkForPermissionReadByUser(user.getId(), fetchedDrawing.getDrawing_id()) || fetchedDrawing.getStatus().name().equals("PUBLIC");
         if (!authorized) {
             System.out.println("User : " + user.getUsername() + " WAS NOT authorized for Drawing ID : " + fetchedDrawing.getDrawing_id());
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         }
 
         String jsonDataDrawing = "";

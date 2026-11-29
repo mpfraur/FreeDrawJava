@@ -34,7 +34,7 @@ public class UserController {
     @GetMapping("/register")
     public String showRegister(HttpSession session) {
         if (session.getAttribute("username") != null) {
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         }
         return "register";
     }
@@ -84,7 +84,7 @@ public class UserController {
     public String loginPost(@RequestParam String username, @RequestParam String password, Model model, HttpSession session) {
         if (userService.authenticated(username, password)) {
             session.setAttribute("username", username);
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         } else {
             model.addAttribute("message", "Password or Username Incorrect");
         }
@@ -108,7 +108,7 @@ public class UserController {
 
         if (user == null) {
             model.addAttribute("message", "Error message");
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         } else {
             userService.createNewDrawing(user, new Drawings(new ArrayList<>(), drawingName, user.getUsername()));
         }
@@ -116,7 +116,7 @@ public class UserController {
 
         System.out.println(userService.getUserByUsername(username));
 
-        return "redirect:/home";
+        return "redirect:/app/dashboard";
     }
 
     @PostMapping("/home/delete")
@@ -126,7 +126,7 @@ public class UserController {
         if (user != null) {
             userService.deleteDrawing(user, drawingID);
         }
-        return "redirect:/home";
+        return "redirect:/app/dashboard";
     }
 
     // ------------ Gallery Stuff -------------------

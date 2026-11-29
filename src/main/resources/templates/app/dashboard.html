@@ -2,80 +2,234 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard</title>
+    <title>FreeDraw Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
 </head>
+
 <body>
 
-<form th:action="@{/app/create}" method="post">
-    <label for="drawingName">Drawing Name</label>
-    <input type="text" name="drawingName" id="drawingName">
 
-    <label for="status">Make it Private? : </label>
-    <input type="checkbox" name="status" id="status" value="true">
-    <input type="submit" value="Create">
-</form>
-    <div>
-        <h1>My Drawings</h1>
-        <ul>
-            <li th:each="drawing, status : ${drawings}">
+<!-- MAIN CONTENT -->
+<main class="main-content">
 
-                <span th:text="${drawing.name}"></span>
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                <div>
-                    <form method="POST" th:action="@{/app/softdelete}">
-                        <input type="hidden" name="drawingID" th:value="${drawing.drawing_id}">
-                        <input type="submit" value="Delete">
-                    </form>
+        <div>
+            <h1 class="fw-bold mb-1">Dashboard</h1>
+            <p class="text-secondary mb-0">
+                Manage your drawings and shared projects.
+            </p>
+        </div>
 
-                    <form method="GET" th:action="@{/settings/{drawingID}(drawingID=${drawing.drawing_id})}">
-                        <input type="submit" value="Settings">
-                    </form>
+    </div>
 
-                    <form method="GET" th:action="@{/studio/canva/{id}(id=${drawing.drawing_id})}">
-                        <input type="submit" value="Edit">
-                    </form>
+
+    <!-- CREATE DRAWING -->
+    <section class="section-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Create a new drawing</h4>
+        </div>
+
+        <form th:action="@{/app/create}" method="post">
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-7">
+                    <label for="drawingName" class="form-label text-secondary">
+                        Drawing Name
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           name="drawingName"
+                           id="drawingName"
+                           placeholder="Give your drawing a name">
                 </div>
-            </li>
-        </ul>
-    </div>
-    <div>
-        <h1>Shared with me</h1>
-        <ul>
-            <li th:each="drawing : ${shared}" th:if="${drawing.perm().permission_type.name() == 'WRITE'}">
-                <span th:text="${drawing.drawingObject().getName()}"></span>
+
+                <div class="col-md-3">
+                    <div class="form-check mb-2">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="status"
+                               id="status"
+                               value="true">
+
+                        <label class="form-check-label" for="status">
+                            Make it Private
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="submit"
+                           class="btn btn-primary w-100"
+                           value="Create">
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- MY DRAWINGS -->
+    <section class="section-card" id="my-drawings">
+
+        <h4 class="section-title">My Drawings</h4>
+
+        <div th:each="drawing, status : ${drawings}"
+             class="drawing-item">
+
+            <div class="drawing-name">
+                <span th:text="${drawing.name}"></span>
+            </div>
+
+            <div class="drawing-actions d-flex gap-2 flex-wrap">
+
+                <form method="POST" th:action="@{/app/softdelete}">
+                    <input type="hidden" name="drawingID" th:value="${drawing.drawing_id}">
+                    <input type="submit" class="btn btn-outline-danger btn-sm" value="Delete">
+                </form>
+
+                <form method="GET" th:action="@{/settings/{drawingID}(drawingID=${drawing.drawing_id})}">
+                    <input type="submit" class="btn btn-outline-light btn-sm" value="Settings">
+                </form>
+
+                <form method="GET" th:action="@{/studio/canva/{id}(id=${drawing.drawing_id})}">
+                    <input type="submit" class="btn btn-primary btn-sm" value="Edit">
+                </form>
+
+            </div>
+
+        </div>
+
+        <p th:if="${#lists.isEmpty(drawings)}" class="empty-message">
+            You haven't created any drawings yet.
+        </p>
+
+    </section>
+
+
+    <!-- SHARED DRAWINGS -->
+    <section class="section-card" id="shared-drawings">
+
+        <h4 class="section-title">Shared With Me</h4>
+
+        <!-- WRITE PERMISSION -->
+        <div th:each="drawing : ${shared}"
+             th:if="${drawing.perm().permission_type.name() == 'WRITE'}"
+             class="drawing-item">
+
+            <div>
+                <div class="drawing-name"
+                     th:text="${drawing.drawingObject().getName()}"></div>
+
+                <small class="text-success">Can edit</small>
+            </div>
+
+            <div class="drawing-actions d-flex gap-2 flex-wrap">
+
                 <form method="GET" th:action="@{/studio/canva/{id}(id=${drawing.drawingObject().drawing_id})}">
-                    <input type="submit" value="Edit">
+                    <input type="submit" class="btn btn-primary btn-sm" value="Edit">
                 </form>
+
                 <form method="get" th:action="@{/galleries/versions/{drawingId}(drawingId=${drawing.drawingObject().drawing_id})}">
-                    <input type="submit" value="Versions">
+                    <input type="submit" class="btn btn-outline-light btn-sm" value="Versions">
                 </form>
-            </li>
-            <li th:each="drawing : ${shared}" th:unless="${drawing.perm().permission_type.name() == 'WRITE'}">
-                <span th:text="${drawing.drawingObject().getName()}"></span>
+
+            </div>
+
+        </div>
+
+
+        <!-- READ PERMISSION -->
+        <div th:each="drawing : ${shared}"
+             th:unless="${drawing.perm().permission_type.name() == 'WRITE'}"
+             class="drawing-item">
+
+            <div>
+                <div class="drawing-name"
+                     th:text="${drawing.drawingObject().getName()}"></div>
+
+                <small class="text-secondary">View only</small>
+            </div>
+
+            <div class="drawing-actions d-flex gap-2 flex-wrap">
+
                 <form method="GET" th:action="@{/galleries/canvaview/{id}(id=${drawing.drawingObject().drawing_id})}">
-                    <input type="submit" value="view">
+                    <input type="submit" class="btn btn-outline-primary btn-sm" value="View">
                 </form>
+
                 <form method="get" th:action="@{/galleries/versions/{drawingId}(drawingId=${drawing.drawingObject().drawing_id})}">
-                    <input type="submit" value="Versions">
+                    <input type="submit" class="btn btn-outline-light btn-sm" value="Versions">
                 </form>
-            </li>
-        </ul>
-    </div>
-    <div>
-        <h1>Trash Bin Drawings</h1>
-        <ul th:each="deletedDrawings : ${bin}">
-            <span th:text="${deletedDrawings.getName()}"></span>
-            <span th:text="'Deleted at: ' + ${deletedDrawings.getDeleted_at()}"></span>
-            <form th:action="@{/app/restore}" method="post">
-                <input type="hidden" th:value="${deletedDrawings.drawing_id}" name="drawingID">
-                <input type="submit" value="Restore">
-            </form>
-            <form th:action="@{/app/harddelete}" method="post" onsubmit="return confirm('WARNING : this will Delete your drawing from the Database, are you sure you want continue?')">
-                <input type="hidden" name="drawingID" th:value="${deletedDrawings.drawing_id}">
-                <input type="submit" value="Hard Delete Drawing">
-            </form>
-        </ul>
-    </div>
+
+            </div>
+
+        </div>
+
+        <p th:if="${#lists.isEmpty(shared)}" class="empty-message">
+            No drawings have been shared with you.
+        </p>
+
+    </section>
+
+
+    <!-- TRASH BIN -->
+    <section class="section-card" id="trash">
+
+        <h4 class="section-title">
+            <span class="text-danger">Trash Bin</span>
+        </h4>
+
+        <div th:each="deletedDrawings : ${bin}"
+             class="drawing-item">
+
+            <div>
+                <div class="drawing-name"
+                     th:text="${deletedDrawings.getName()}"></div>
+
+                <small class="text-secondary"
+                       th:text="'Deleted at: ' + ${deletedDrawings.getDeleted_at()}">
+                </small>
+            </div>
+
+            <div class="drawing-actions d-flex gap-2 flex-wrap">
+
+                <form th:action="@{/app/restore}" method="post">
+                    <input type="hidden" th:value="${deletedDrawings.drawing_id}" name="drawingID">
+                    <input type="submit" class="btn btn-outline-success btn-sm" value="Restore">
+                </form>
+
+                <form th:action="@{/app/harddelete}" method="post"
+                      onsubmit="return confirm('WARNING : this will Delete your drawing from the Database, are you sure you want continue?')">
+
+                    <input type="hidden" name="drawingID" th:value="${deletedDrawings.drawing_id}">
+
+                    <input type="submit"
+                           class="btn btn-danger btn-sm"
+                           value="Hard Delete Drawing">
+                </form>
+
+            </div>
+
+        </div>
+
+        <p th:if="${#lists.isEmpty(bin)}" class="empty-message">
+            Your trash bin is empty.
+        </p>
+
+    </section>
+
+</main>
+
 <script type="module" src="/navigation.js"></script>
+
 </body>
 </html>

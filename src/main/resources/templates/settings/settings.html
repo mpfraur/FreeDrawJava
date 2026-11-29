@@ -3,71 +3,258 @@
 <head>
     <meta charset="UTF-8">
     <title>Drawing Settings</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
-    <h1>Drawing Settings</h1>
-    <h2 th:text="'Drawing name: ' + ${drawing.getName()}"></h2>
-    <h3 th:text="'Drawing id: ' + ${drawing.drawing_id}"></h3>
 
-    <div id="info">
-        <p th:text="'Drawing Deleted status: ' + ${drawing.getDeleted_at()}" th:if="${drawing.getDeleted_at() != null}"></p>
-        <p th:unless="${drawing.deleted_at != null}">Not deleted</p>
-        <p th:text="'Drawing Owners User ID: ' + ${drawing.getUser_id()}"></p>
-        <p th:text="'created At: ' + ${drawing.getCreation_date()}"></p>
-    </div>
+<main class="main-content">
 
-    <div id="sharedList">
-        <h2>Users with Permissions</h2>
+
+    <!-- DRAWING INFORMATION -->
+    <section class="section-card">
+
+        <h4 class="section-title">Drawing Information</h4>
+
+        <div id="info">
+
+            <p th:text="'Drawing ID: ' + ${drawing.drawing_id}"></p>
+
+            <p th:text="'Drawing Deleted status: ' + ${drawing.getDeleted_at()}"
+               th:if="${drawing.getDeleted_at() != null}"></p>
+
+            <p th:unless="${drawing.deleted_at != null}">
+                Status: Active
+            </p>
+
+            <p th:text="'Owner User ID: ' + ${drawing.getUser_id()}"></p>
+
+            <p th:text="'Created At: ' + ${drawing.getCreation_date()}"></p>
+
+        </div>
+
+    </section>
+
+
+    <!-- PERMISSIONS -->
+    <section class="section-card" id="sharedList">
+
+        <h4 class="section-title">Manage Permissions</h4>
+
+        <div class="mb-4">
+
+            <label for="allUsers" class="form-label">Available Users</label>
+
+            <select id="allUsers" class="form-select">
+                <option th:each="user : ${allUsers}"
+                        th:value="${user.username}"
+                        th:text="${user.username}">
+                </option>
+            </select>
+
+        </div>
+
+
         <form method="post" th:action="@{/settings/addpermission}">
-            <label for="userSearch">Make user have Permission</label>
-            <input type="text" id="userSearch" name="username">
-            <input type="hidden" th:value="${drawing.drawing_id}" name="drawingId">
 
-            <label for="Write">Can Edit</label>
-            <input type="radio" id="Write" name="permission" value="true" required>
+            <div class="mb-3">
 
-            <label for="Read">Can View</label>
-            <input type="radio" id="Read" name="permission" value="false">
+                <label for="userSearch" class="form-label">
+                    Username
+                </label>
 
-            <input type="submit">
+                <input type="text"
+                       class="form-control"
+                       id="userSearch"
+                       name="username"
+                       required>
+
+            </div>
+
+            <input type="hidden"
+                   th:value="${drawing.drawing_id}"
+                   name="drawingId">
+
+            <p class="mb-2">Permission Level</p>
+
+            <div class="d-flex gap-4 mb-3">
+
+                <div class="form-check">
+                    <input type="radio"
+                           class="form-check-input"
+                           id="Write"
+                           name="permission"
+                           value="true"
+                           required>
+
+                    <label class="form-check-label" for="Write">
+                        Can Edit
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input type="radio"
+                           class="form-check-input"
+                           id="Read"
+                           name="permission"
+                           value="false">
+
+                    <label class="form-check-label" for="Read">
+                        Can View
+                    </label>
+                </div>
+
+            </div>
+
+            <input type="submit"
+                   class="btn btn-primary"
+                   value="Add Permission">
+
         </form>
 
-        <p id="Error" th:text="${error}" th:if="${error}"></p>
+        <p id="Error"
+           class="text-danger mt-3"
+           th:text="${error}"
+           th:if="${error}">
+        </p>
 
-        <ul>
-            <li th:each="shared : ${sharedUsers}">
-                <p th:text="${shared.user?.username} + ' - ' + ${shared.permission.permission_type}"></p>
+    </section>
+
+
+    <!-- SHARED USERS -->
+    <section class="section-card">
+
+        <h4 class="section-title">Users With Access</h4>
+
+        <ul class="list-group list-unstyled">
+
+            <li th:each="shared : ${sharedUsers}"
+                class="drawing-item">
+
+                <div>
+                    <strong th:text="${shared.user?.username}"></strong>
+
+                    <span class="text-secondary"
+                          th:text="' - ' + ${shared.permission.permission_type}">
+                    </span>
+                </div>
+
                 <form method="post" th:action="@{/settings/revoke}">
-                    <input type="hidden" name="drawingId" th:value="${drawing.drawing_id}">
-                    <input type="hidden" name="userId" th:value="${shared.user.id}">
 
-                    <input type="submit" value="Revoke">
+                    <input type="hidden"
+                           name="drawingId"
+                           th:value="${drawing.drawing_id}">
+
+                    <input type="hidden"
+                           name="userId"
+                           th:value="${shared.user.id}">
+
+                    <input type="submit"
+                           class="btn btn-outline-danger btn-sm"
+                           value="Revoke">
+
                 </form>
+
             </li>
+
         </ul>
 
-        <h3>Drawing Versions</h3>
-        <ul>
-            <li th:each="version, index : ${versions}">
-                <p th:text="${index.count} + ' Created at: ' + ${version.created_at}"></p>
+        <p th:if="${#lists.isEmpty(sharedUsers)}" class="empty-message">
+            Nobody else has access to this drawing.
+        </p>
+
+    </section>
+
+
+    <!-- VERSION HISTORY -->
+    <section class="section-card">
+
+        <h4 class="section-title">Drawing Versions</h4>
+
+        <div th:each="version, index : ${versions}"
+             class="drawing-item">
+
+            <div>
+
+                <strong th:text="'Version ' + ${index.count}"></strong>
+
+                <p class="text-secondary mb-0"
+                   th:text="'Created at: ' + ${version.created_at}">
+                </p>
+
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
                 <form th:action="@{/settings/copy}" method="post">
-                    <input type="hidden" th:value="${version.drawing_id}" name="drawingId">
-                    <label for="isPrivateCheckbox">Make it Private? </label>
-                    <input type="checkbox" name="isPrivate" value="true" id="isPrivateCheckbox">
-                    <input type="hidden" th:value="${version.version_id}" name="versionID">
-                    <input type="hidden" th:value="${version.drawing_data}" name="jsonData">
 
-                    <input type="submit" value="Copy">
+                    <input type="hidden"
+                           th:value="${version.drawing_id}"
+                           name="drawingId">
+
+                    <input type="checkbox"
+                           name="isPrivate"
+                           value="true"
+                           id="isPrivateCheckbox"
+                           class="form-check-input">
+
+                    <label for="isPrivateCheckbox" class="form-check-label">
+                        Private
+                    </label>
+
+                    <input type="hidden"
+                           th:value="${version.version_id}"
+                           name="versionID">
+
+                    <input type="hidden"
+                           th:value="${version.drawing_data}"
+                           name="jsonData">
+
+                    <input type="submit"
+                           class="btn btn-outline-light btn-sm"
+                           value="Copy">
+
                 </form>
+
+
                 <form method="post" th:action="@{/settings/revert}">
-                    <input type="hidden" name="drawingId" th:value="${drawing.drawing_id}">
-                    <input type="hidden" name="versionId" th:value="${version.version_id}">
-                    <input type="submit" value="Revert Drawing to this version">
+
+                    <input type="hidden"
+                           name="drawingId"
+                           th:value="${drawing.drawing_id}">
+
+                    <input type="hidden"
+                           name="versionId"
+                           th:value="${version.version_id}">
+
+                    <input type="submit"
+                           class="btn btn-primary btn-sm"
+                           value="Revert">
+
                 </form>
-            </li>
-        </ul>
-    </div>
-    <script type="module" src="/navigation.js"></script>
+
+            </div>
+
+        </div>
+
+        <p th:if="${#lists.isEmpty(versions)}" class="empty-message">
+            No saved versions available.
+        </p>
+
+    </section>
+
+</main>
+
+
+<script type="module" src="/navigation.js"></script>
+
+<script>
+    document.getElementById("allUsers").addEventListener("change", function() {
+        document.getElementById("userSearch").value = this.value;
+    });
+</script>
 
 </body>
 </html>

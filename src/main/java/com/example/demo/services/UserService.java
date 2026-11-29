@@ -95,5 +95,11 @@ public class UserService {
         return retUser;
     }
 
+    public List<User> getAllUsersAcceptOne(int userId) {
+        List<User> users = userRepository.getAllUsersFromDatabase();
+        users.removeIf(user -> user.getId() == userId);
+        return users;
+    }
+
 
 }

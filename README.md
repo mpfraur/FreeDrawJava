@@ -7,20 +7,20 @@ This document outlines the functional, technical, and delivery requirements for 
 ## ⚡ TL;DR — Quick Summary Checklist
 
 ### Core Features
-- [ ] **Auto-Save:** Automatically save images when objects are added/removed (or periodically, e.g., every minute).
-- [ ] **Version History:** Keep previous versions with timestamps every time an image is saved; allow viewing and restoring past versions.
-- [ ] **Soft Delete (Trash Bin):** Deleting an image moves it to the user's trash; permanently deleting it from the trash removes the image and all its version history from the database.
-- [ ] **Permissions & Sharing:** Images are private by default. Owners can share images publicly or with specific users using **Read** (`lectura`) or **Write** (`escriptura`) permissions.
-- [ ] **Image Duplication:** Users can clone/copy any accessible image (own or shared) without copying its version history.
+- [x] **Auto-Save:** Automatically save images when objects are added/removed (or periodically, e.g., every minute).
+- [x] **Version History:** Keep previous versions with timestamps every time an image is saved; allow viewing and restoring past versions.
+- [x] **Soft Delete (Trash Bin):** Deleting an image moves it to the user's trash; permanently deleting it from the trash removes the image and all its version history from the database.
+- [x] **Permissions & Sharing:** Images are private by default. Owners can share images publicly or with specific users using **Read** (`lectura`) or **Write** (`escriptura`) permissions.
+- [x] **Image Duplication:** Users can clone/copy any accessible image (own or shared) without copying its version history.
 
 ### Tech Stack & Architecture
-- [ ] **Framework:** Spring Web (`spring-web`).
-- [ ] **Database & Persistence:** MySQL database accessed via `JdbcTemplate` (data must persist across server restarts).
-- [ ] **Session Management:** Use `HttpSession` to isolate and secure user actions/drawings.
-- [ ] **Architecture & UI:** Apply class-taught design patterns (MVC, DAO/Repository, Service, etc.) and style the frontend nicely (Bootstrap recommended).
+- [x] **Framework:** Spring Web (`spring-web`).
+- [x] **Database & Persistence:** MySQL database accessed via `JdbcTemplate` (data must persist across server restarts).
+- [x] **Session Management:** Use `HttpSession` to isolate and secure user actions/drawings.
+- [x] **Architecture & UI:** Apply class-taught design patterns (MVC, DAO/Repository, Service, etc.) and style the frontend nicely (Bootstrap recommended).
 
 ### Deliverables
-- [ ] **Source Code:** `.zip` archive ready to be opened in **IntelliJ IDEA**.
+- [x] **Source Code:** `.zip` archive ready to be opened in **IntelliJ IDEA**.
 - [ ] **Documentation:** `.pdf` file explaining app functionality and architecture (classes, patterns, dependencies).
 
 ---

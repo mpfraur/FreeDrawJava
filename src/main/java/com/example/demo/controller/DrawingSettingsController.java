@@ -42,9 +42,11 @@ public class DrawingSettingsController {
 
         List<SharedUserDTO> sharedUserList = drawingObjectService.getPermissionByDrawingID(drawingID);
         List<Drawing_versionObject> versions = drawingObjectService.getAllDrawingVersions(drawingID);
+        List<User> allUsers = userService.getAllUsersAcceptOne(user.getId());
 
         model.addAttribute("sharedUsers", sharedUserList);
         model.addAttribute("versions", versions);
+        model.addAttribute("allUsers", allUsers);
         return "settings/settings";
     }
 
