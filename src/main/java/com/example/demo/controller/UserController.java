@@ -65,7 +65,7 @@ public class UserController {
     @GetMapping("/login")
     public String showLoginPage(HttpSession session) {
         if (session.getAttribute("username") != null) {
-            return "redirect:/home";
+            return "redirect:/app/dashboard";
         }
         return "login";
     }

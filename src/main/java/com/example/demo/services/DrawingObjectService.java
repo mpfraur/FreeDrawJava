@@ -164,13 +164,18 @@ public class DrawingObjectService {
         PermissionsObject permission = drawingsRepository.findPermission(drawingId, userId);
 
         if (permission != null &&
-                (permission.getPermission_type() == PermissionsObject.PermissionType.READ || permission.getPermission_type() == PermissionsObject.PermissionType.WRITE)) {
+                (permission.getPermission_type() == PermissionsObject.PermissionType.READ)) {
             System.out.println("READ permission successful");
             return true;
         }
 
         System.out.println("User: " + userId + " lacks READ permission for drawing " + drawingId);
         return false;
+    }
+
+    // -------- has Permission for Type
+    public boolean hasExactPermission(int userId, int drawingId, String type) {
+        return drawingsRepository.existsPermission(drawingId, userId, type);
     }
 
 

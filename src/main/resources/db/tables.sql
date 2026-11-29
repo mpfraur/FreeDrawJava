@@ -25,13 +25,13 @@ create table Drawing_versions (
 );
 
 create table Permissions (
-     permission_id int primary key auto_increment,
-     user_id int not null,
-     drawing_id int not null,
-     permission_type enum('READ', 'WRITE') not null,
-     foreign key (user_id) references Users(user_id),
-     foreign key (drawing_id) references Drawings(drawing_id) on delete cascade,
-     unique (user_id, drawing_id)
+    permission_id int primary key auto_increment,
+    user_id int not null,
+    drawing_id int not null,
+    permission_type enum('READ', 'WRITE') not null,
+    foreign key (user_id) references Users(user_id),
+    foreign key (drawing_id) references Drawings(drawing_id) on delete cascade,
+    unique (user_id, drawing_id, permission_type)
 );
 
 -- Mock data

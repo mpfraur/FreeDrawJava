@@ -2,26 +2,28 @@ console.log("Auto Loading loaded");
 
 let DOM = {
     drawingId: document.getElementById("drawingId")
-}
-
-let responseArray = [];
+};
 
 export async function autoSave(board) {
-    let jsonData = JSON.stringify(board);
-    let drawing_id = Number(DOM.drawingId.value);
+    const id = DOM.drawingId?.textContent.trim();
+    if (!id) { console.error("autoSave: drawingId missing"); return; }
 
-    let formData = new FormData();
-    formData.append("drawingId", String(drawing_id));
-    formData.append("jsonData", jsonData);
+    const body = new URLSearchParams();
+    body.append("drawingID", id);
+    body.append("jsonData", JSON.stringify(board));
 
-    fetch("http://localhost:8080/studio/save", {
-        method: "POST",
-        body: formData
-    }).then(response => {
-        responseArray.push(response);
-    });
-    console.log("AutoSaved Triggered")
+    try {
+        const response = await fetch("/studio/canvas/save", {
+            method: "POST",
+            body,
+            redirect: "manual"
+        });
+        console.log("AutoSaved", response.type);
+    } catch (e) {
+        console.error("AutoSave network error", e);
+    }
 }
 
-
 window.autoSave = autoSave;
+
+

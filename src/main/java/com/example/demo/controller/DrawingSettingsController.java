@@ -68,6 +68,12 @@ public class DrawingSettingsController {
         } else {
             permType = DrawingsRepositoryImpl.PermissionType.READ;
         }
+
+        if (drawingObjectService.hasExactPermission(user.getId(), drawingId, permType.name())) {
+            logger.warn("{} already has {} permission", username, permType);
+            return "redirect:/settings/" + drawingId;
+        }
+
         drawingObjectService.createNewPermission(username, drawingId, owner.getId(), permType);
         return "redirect:/settings/" + drawingId;
     }

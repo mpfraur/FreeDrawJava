@@ -29,4 +29,6 @@ public interface DrawingsRepository {
     boolean canRead(int drawingId, int userId);
     boolean canWrite(int drawingId, int userId);
 
+
+    boolean existsPermission(int drawingId, int userId, String type);
 }

@@ -3,10 +3,10 @@ export function navBar() {
     nav.className = "navbar p-3 gap-2";
     nav.style.backgroundColor = "#16191c";
 
-    let home = document.createElement("button");
-    home.innerText = "Home";
-    home.className = "btn btn-outline-light";
-    home.onclick = () => window.location.href = "/home";
+    let logout = document.createElement("button");
+    logout.innerText = "Logout";
+    logout.className = "btn btn-outline-light";
+    logout.onclick = () => window.location.href = "/logout";
 
     let gallery = document.createElement("button");
     gallery.innerText = "Gallery";
@@ -19,7 +19,7 @@ export function navBar() {
     dashboard.onclick = () => window.location.href = "/app/dashboard";
 
     console.log("Appended DASH!")
-    nav.append(home, gallery, dashboard);
+    nav.append(logout, gallery, dashboard);
 
     return nav;
 }

@@ -2,13 +2,11 @@ package com.example.demo.repository;
 
 import com.example.demo.model.*;
 import com.example.demo.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.security.Permission;
 import java.util.List;
 
 @Repository
@@ -191,6 +189,14 @@ public class DrawingsRepositoryImpl implements DrawingsRepository {
             return false;
         }
         return permission.getPermission_type() == PermissionsObject.PermissionType.WRITE;
+    }
+
+    @Override
+    public boolean existsPermission(int drawingId, int userId, String type) {
+        Integer count = database.queryForObject(
+                "select count(*) from Permissions where drawing_id = ? and user_id = ? and permission_type = ?",
+                Integer.class, drawingId, userId, type);
+        return count != null && count > 0;
     }
 
     public enum PermissionType {
