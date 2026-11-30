@@ -29,14 +29,20 @@ if (DOM.controls.FreeDrawMode) {
     });
 }
 
-// load saved controls
-if (localStorage.getItem("controls") !== null) {
-    loadControlsLocalStorage(DOM.controls);
-} else {
-    saveSettingsLocalStorage(DOM.controls);
+// only touch settings when the controls actually exist (editor page, not view page)
+const hasControls = DOM.controls.sizeOfShape && DOM.controls.color
+    && DOM.controls.isFilledToggle && DOM.controls.strokeValue
+    && DOM.controls.shapeOption && DOM.controls.FreeDrawMode;
+
+if (hasControls) {
+    if (localStorage.getItem("controls") !== null) {
+        loadControlsLocalStorage(DOM.controls);
+    } else {
+        saveSettingsLocalStorage(DOM.controls);
+    }
 }
 
-// FIX 2: save whenever a control changes
+// save whenever a control changes
 for (const [name, el] of Object.entries(DOM.controls)) {
     if (!el || name === "Board") continue;
     el.addEventListener("change", () => saveSettingsLocalStorage(DOM.controls));
@@ -522,10 +528,13 @@ function createHistoryRecordDocument() {
 }
 
 // ------------ Auto save make sure import
-setInterval(() => {
-    console.log("INTERVAL FIRED");
-    autoSave(board.drawsList);
-}, 60000);
+// ------------ Auto save (editor page only)
+if (document.getElementById("drawingId")) {
+    setInterval(() => {
+        console.log("INTERVAL FIRED");
+        autoSave(board.drawsList);
+    }, 60000);
+}
 
 loadDrawingFromPage();
 

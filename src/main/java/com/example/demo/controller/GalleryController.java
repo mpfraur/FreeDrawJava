@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -91,6 +92,29 @@ public class GalleryController {
         }
 
         return "galleries/versions";
+    }
+
+    @GetMapping("/preview/{drawingId}")
+    public String getPreviewVersionController(@PathVariable("drawingId") int drawingId, @RequestParam("versionId") int versionId, HttpSession session, Model model) {
+        User user = userService.getUserByUsername((String) session.getAttribute("username"));
+        DrawingObject drawing = drawingObjectService.getDrawingByID(drawingId);
+        Drawing_versionObject version = drawingObjectService.getVersionByID(versionId, drawingId);
+        if (user == null || drawing == null || version == null) return "redirect:/app/dashboard";
+
+        boolean isAuthorizedRead = drawingObjectService.checkForPermissionReadByUser(user.getId(), drawingId);
+        boolean isAuthorizedWrite = drawingObjectService.checkForPermissionWriteByUser(user.getId(), drawingId);
+        boolean isOwner = (user.getId() == drawing.getUser_id());
+
+        if (!(isAuthorizedRead || isAuthorizedWrite || isOwner)) {
+            return "redirect:/app/dashboard";
+        }
+
+        String jsonDataDrawing = version.getDrawing_data() != null ? version.getDrawing_data() : "";
+
+        model.addAttribute("json_data_view", jsonDataDrawing);
+        model.addAttribute("drawingID", drawingId);
+        model.addAttribute("versionID", versionId);
+        return "galleries/preview";
     }
 
 

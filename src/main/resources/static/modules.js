@@ -1,21 +1,6 @@
 import { board, Shape, FreeDraw, ctx, updateBoard } from "./script.js";
 import { redrawCanvas } from "./script.js";
 
-const controls = {
-    sizeOfShape: document.getElementById("sizeOfShape"),
-    color: document.getElementById("color"),
-    isFilledToggle: document.getElementById("isFilledToggle"),
-    strokeValue: document.getElementById("strokeValue"),
-    shapeOption: document.getElementById("shapeOption"),
-    Board: document.getElementById("Board"),
-    FreeDrawMode: document.getElementById("IsFreeDrawMode")
-};
-
-let DOM = {
-    canvas: document.getElementById("canvas"),
-    controls: controls
-};
-
 export function parcingToBoard(drawingData) {
     for (const d of drawingData) {
         const shapeName = d.shape ?? d.shapeName;
@@ -43,8 +28,19 @@ export function loadDrawingFromPage() {
     }
 }
 
+function hasAllControls(controls) {
+    return controls
+        && controls.sizeOfShape
+        && controls.color
+        && controls.isFilledToggle
+        && controls.strokeValue
+        && controls.shapeOption
+        && controls.FreeDrawMode;
+}
 
 export function saveSettingsLocalStorage(controls) {
+    if (!hasAllControls(controls)) return;
+
     let settings = {
         sizeOfShape: controls.sizeOfShape.value,
         color: controls.color.value,
@@ -54,14 +50,15 @@ export function saveSettingsLocalStorage(controls) {
         FreeDrawMode: controls.FreeDrawMode.checked
     };
 
-    let controlString = JSON.stringify(settings);
-    localStorage.setItem("controls", controlString);
+    localStorage.setItem("controls", JSON.stringify(settings));
 }
 
-
 export function loadControlsLocalStorage(controls) {
+    if (!hasAllControls(controls)) return;
+
     const s = JSON.parse(localStorage.getItem("controls"));
     if (!s) return;
+
     controls.sizeOfShape.value = s.sizeOfShape;
     controls.color.value = s.color;
     controls.isFilledToggle.checked = s.isFilledToggle;

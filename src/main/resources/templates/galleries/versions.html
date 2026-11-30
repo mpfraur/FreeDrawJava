@@ -32,6 +32,11 @@
       <form th:action="@{/settings/copy}" method="post"
             class="d-flex align-items-center gap-3 flex-wrap">
 
+        <a class="btn btn-outline-light btn-sm"
+           th:href="@{/galleries/preview/{id}(id=${version.drawing_id}, versionId=${version.version_id})}">
+          Preview
+        </a>
+
         <input type="hidden"
                th:value="${version.drawing_id}"
                name="drawingId">
@@ -61,6 +66,10 @@
                class="btn btn-primary btn-sm"
                value="Copy">
 
+      </form>
+      <form th:action="@{/galleries/preview/{id}(id=${version.drawing_id})}" method="get">
+        <input type="hidden" name="versionId" th:value="${version.version_id}">
+        <input type="submit" value="Preview">
       </form>
 
     </div>

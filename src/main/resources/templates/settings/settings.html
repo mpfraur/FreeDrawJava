@@ -45,14 +45,14 @@
 
         <div class="mb-4">
 
-            <label for="allUsers" class="form-label">Available Users</label>
+<!--            <label for="allUsers" class="form-label">Available Users</label>-->
 
-            <select id="allUsers" class="form-select">
-                <option th:each="user : ${allUsers}"
-                        th:value="${user.username}"
-                        th:text="${user.username}">
-                </option>
-            </select>
+<!--            <select id="allUsers" class="form-select">-->
+<!--                <option th:each="user : ${allUsers}"-->
+<!--                        th:value="${user.username}"-->
+<!--                        th:text="${user.username}">-->
+<!--                </option>-->
+<!--            </select>-->
 
         </div>
 
@@ -61,15 +61,16 @@
 
             <div class="mb-3">
 
-                <label for="userSearch" class="form-label">
+                <label for="allUsers" class="form-label">
                     Username
                 </label>
 
-                <input type="text"
-                       class="form-control"
-                       id="userSearch"
-                       name="username"
-                       required>
+                <select id="allUsers" name="username" class="form-select" required>
+                    <option th:each="user : ${allUsers}"
+                            th:value="${user.username}"
+                            th:text="${user.username}">
+                    </option>
+                </select>
 
             </div>
 
@@ -234,6 +235,10 @@
                            value="Revert">
 
                 </form>
+                <form th:action="@{/galleries/preview/{id}(id=${version.drawing_id})}" method="get">
+                    <input type="hidden" name="versionId" th:value="${version.version_id}">
+                    <input type="submit" value="Preview">
+                </form>
 
             </div>
 
@@ -250,11 +255,7 @@
 
 <script type="module" src="/navigation.js"></script>
 
-<script>
-    document.getElementById("allUsers").addEventListener("change", function() {
-        document.getElementById("userSearch").value = this.value;
-    });
-</script>
+
 
 </body>
 </html>

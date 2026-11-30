@@ -33,6 +33,8 @@ public class StudioController {
 
         if (drawing == null) return "redirect:/error404";
 
+        if (drawing.getDeleted_at() != null) return "redirect:/error404";
+
         boolean isOwner = drawing.getUser_id() == user.getId();
         boolean hasWritePermission = drawingObjectService.checkForPermissionWriteByUser(user.getId(), id);
 

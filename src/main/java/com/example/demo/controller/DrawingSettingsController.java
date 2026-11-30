@@ -95,6 +95,18 @@ public class DrawingSettingsController {
         return "redirect:/settings/" + drawingId;
     }
 
+    // ----------- Delete Permission shared to you
+    @PostMapping("/unshare")
+    public String unSharePermissionController(@RequestParam int drawingId, HttpSession session) {
+        User user = userService.getUserByUsername((String) session.getAttribute("username"));
+        DrawingObject drawing = drawingObjectService.getDrawingByID(drawingId);
+        if (user == null || drawing == null) return "redirect:/app/dashboard";
+        PermissionsObject permission = drawingObjectService.getPermission(user.getId(), drawingId);
+        if (permission == null) return "redirect:/app/dashboard";
+        drawingObjectService.revokeUserPermission(user.getId(), drawingId);
+        return "redirect:/app/dashboard";
+    }
+
     // ----------- Creates a new Drawing copy off a version!
     @PostMapping("/copy")
     public String createCopyDrawingController(HttpSession session, @RequestParam int drawingId, @RequestParam(defaultValue = "false") boolean isPrivate, @RequestParam int versionID, @RequestParam String jsonData) {

@@ -141,6 +141,11 @@ public class DrawingObjectService {
         }
     }
 
+    // ------------ Get Permission based on ID and Drawing ID
+    public PermissionsObject getPermission(int userId, int drawingId) {
+        return drawingsRepository.findPermission(drawingId, userId);
+    }
+
     // ------------- Revoke user Permission
     public void revokeUserPermission(int userID, int drawingId) {
         drawingsRepository.deletePermission(drawingId, userID);

@@ -53,6 +53,7 @@
             <input type="hidden" name="drawingID" th:value="${drawingID}">
             <input class="btn btn-primary" type="submit" id="sendBoard" value="Save Drawing">
         </form>
+        <button class="btn btn-primary" id="downloadJson">Download Json</button>
     </div>
 
     <ul id="Board" class="mt-3"></ul>
@@ -62,6 +63,8 @@
 <script type="module" src="/modules.js"></script>
 <script type="module" src="/navigation.js"></script>
 <script type="module" src="/autoSave.js"></script>
+<script type="module" src="/ExportService.js"></script>
+
 
 
 </body>

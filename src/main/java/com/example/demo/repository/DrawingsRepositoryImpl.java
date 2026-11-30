@@ -151,7 +151,7 @@ public class DrawingsRepositoryImpl implements DrawingsRepository {
     public PermissionsObject findPermission(int drawingId, int userId) {
         PermissionsObject permission;
         try {
-            permission = database.queryForObject("select * from Permissions where drawing_id = ? and user_id = ?", new BeanPropertyRowMapper<>(PermissionsObject.class), drawingId, userId);
+            permission = database.queryForObject("select * from Permissions where drawing_id = ? and user_id = ? limit 1", new BeanPropertyRowMapper<>(PermissionsObject.class), drawingId, userId);
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
