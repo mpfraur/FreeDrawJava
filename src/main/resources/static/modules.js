@@ -29,9 +29,11 @@ export function parcingToBoard(drawingData) {
     }
 }
 
-const jsonStringEl = document.getElementById("JsonString");
-const raw = jsonStringEl?.textContent.trim();
-if (raw) {
+export function loadDrawingFromPage() {
+    const jsonStringEl = document.getElementById("JsonString");
+    const raw = jsonStringEl?.textContent.trim();
+    if (!raw) return;
+
     try {
         parcingToBoard(JSON.parse(raw));
         updateBoard();
@@ -40,3 +42,58 @@ if (raw) {
         console.error("Failed to load drawing", e);
     }
 }
+
+
+export function saveSettingsLocalStorage(controls) {
+    let settings = {
+        sizeOfShape: controls.sizeOfShape.value,
+        color: controls.color.value,
+        isFilledToggle: controls.isFilledToggle.checked,
+        strokeValue: controls.strokeValue.value,
+        shapeOption: controls.shapeOption.value,
+        FreeDrawMode: controls.FreeDrawMode.checked
+    };
+
+    let controlString = JSON.stringify(settings);
+    localStorage.setItem("controls", controlString);
+}
+
+
+export function loadControlsLocalStorage(controls) {
+    const s = JSON.parse(localStorage.getItem("controls"));
+    if (!s) return;
+    controls.sizeOfShape.value = s.sizeOfShape;
+    controls.color.value = s.color;
+    controls.isFilledToggle.checked = s.isFilledToggle;
+    controls.strokeValue.value = s.strokeValue;
+    controls.shapeOption.value = s.shapeOption;
+    controls.FreeDrawMode.checked = s.FreeDrawMode;
+    controls.FreeDrawMode.dispatchEvent(new Event("change"));
+}
+
+
+// const controls = {
+//     sizeOfShape: document.getElementById("sizeOfShape"),
+//     color: document.getElementById("color"),
+//     isFilledToggle: document.getElementById("isFilledToggle"),
+//     strokeValue: document.getElementById("strokeValue"),
+//     shapeOption: document.getElementById("shapeOption"),
+//     Board: document.getElementById("Board"),
+//     FreeDrawMode: document.getElementById("IsFreeDrawMode")
+// };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

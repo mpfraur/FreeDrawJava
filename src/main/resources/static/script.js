@@ -1,4 +1,5 @@
 import { autoSave } from "./autoSave.js";
+import { loadControlsLocalStorage, saveSettingsLocalStorage, loadDrawingFromPage } from "./modules.js";
 window.autoSave = autoSave;
 
 const controls = {
@@ -20,17 +21,26 @@ let DOM = {
 export let ctx = DOM.canvas ? DOM.canvas.getContext("2d") : null;
 
 if (DOM.controls.FreeDrawMode) {
-    DOM.controls.FreeDrawMode.addEventListener("change", function() {
-        if (this.checked) {
-            DOM.controls.isFilledToggle.disabled = true;
-            DOM.controls.shapeOption.disabled = true;
-            DOM.controls.sizeOfShape.disabled = true;
-        } else {
-            DOM.controls.isFilledToggle.disabled = false;
-            DOM.controls.shapeOption.disabled = false;
-            DOM.controls.sizeOfShape.disabled = false;
-        }
+    DOM.controls.FreeDrawMode.addEventListener("change", function () {
+        const on = this.checked;
+        DOM.controls.isFilledToggle.disabled = on;
+        DOM.controls.shapeOption.disabled = on;
+        DOM.controls.sizeOfShape.disabled = on;
     });
+}
+
+// load saved controls
+if (localStorage.getItem("controls") !== null) {
+    loadControlsLocalStorage(DOM.controls);
+} else {
+    saveSettingsLocalStorage(DOM.controls);
+}
+
+// FIX 2: save whenever a control changes
+for (const [name, el] of Object.entries(DOM.controls)) {
+    if (!el || name === "Board") continue;
+    el.addEventListener("change", () => saveSettingsLocalStorage(DOM.controls));
+    el.addEventListener("input", () => saveSettingsLocalStorage(DOM.controls));
 }
 
 let currentFreeDraw = null;
@@ -516,6 +526,8 @@ setInterval(() => {
     console.log("INTERVAL FIRED");
     autoSave(board.drawsList);
 }, 60000);
+
+loadDrawingFromPage();
 
 
 window.goBackToSnapShotHistory = goBackToSnapShotHistory;
