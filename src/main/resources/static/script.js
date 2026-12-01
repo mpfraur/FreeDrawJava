@@ -52,19 +52,13 @@ for (const [name, el] of Object.entries(DOM.controls)) {
 let currentFreeDraw = null;
 
 function getMousePos(event) {
-    const rect = DOM.canvas.getBoundingClientRect();
-    console.log("Calculated:", {
-        x: event.clientX - rect.left - DOM.canvas.clientLeft,
-        y: event.clientY - rect.top - DOM.canvas.clientTop
-    });
+    // event.client was hell so USE Offset
+    const scaleX = DOM.canvas.width / DOM.canvas.clientWidth;
+    const scaleY = DOM.canvas.height / DOM.canvas.clientHeight;
 
-    console.log("Offset:", {
-        x: event.offsetX,
-        y: event.offsetY
-    });
     return {
-        x: event.clientX - rect.left - DOM.canvas.clientLeft,
-        y: event.clientY - rect.top - DOM.canvas.clientTop
+        x: Math.round(event.offsetX * scaleX),
+        y: Math.round(event.offsetY * scaleY)
     };
 }
 
@@ -72,20 +66,13 @@ function getMousePos(event) {
 if (DOM.canvas) {
     freeDrawMode();
 
-    //code for   Shapes here
+    // code for Shapes here
     DOM.canvas.addEventListener("click", function(event) {
-
         if (DOM.controls.FreeDrawMode && DOM.controls.FreeDrawMode.checked) {
             return;
         }
 
-        const rect = DOM.canvas.getBoundingClientRect();
-
-        let mousePosition = {
-            x: event.clientX - rect.left - DOM.canvas.clientLeft,
-            y: event.clientY - rect.top - DOM.canvas.clientTop
-        };
-
+        const mousePosition = getMousePos(event);
         drawShape(mousePosition);
     });
 }
@@ -154,6 +141,40 @@ class Board {
 
 export const board = new Board([]);
 
+function createMiniCanvas(drawItem) {
+    const miniCanvas = document.createElement("canvas");
+    miniCanvas.width = 100;
+    miniCanvas.height = 100;
+    miniCanvas.className = "bg-white rounded d-block mb-2";
+
+    const miniCtx = miniCanvas.getContext("2d");
+
+    const preview = Object.assign(
+        Object.create(Object.getPrototypeOf(drawItem)),
+        drawItem
+    );
+
+    preview.ctx = miniCtx;
+    preview.lineWidth = Math.min(drawItem.lineWidth, 6);
+
+    switch (drawItem.shape) {
+        case "square":
+            preview.drawSquare(60, 60, { x: 20, y: 20 });
+            break;
+        case "triangle":
+            preview.drawTriangle(60, { x: 20, y: 20 });
+            break;
+        case "star":
+            preview.drawStar(35, { x: 50, y: 50 });
+            break;
+        case "circle":
+            preview.drawCircle(35, { x: 50, y: 50 });
+            break;
+    }
+
+    return miniCanvas;
+}
+
 export function updateBoard() {
     let htmlList = DOM.controls.Board;
     if (!htmlList) return;
@@ -181,11 +202,13 @@ export function updateBoard() {
         deleteButton.textContent = "Delete";
 
         deleteButton.addEventListener("click", function() {
-            board.removeLastDraw(i);
+            board.removeDraw(i);
             redrawCanvas();
             updateBoard();
+            createInstanceHistory(board);
         });
 
+        if (drawItem.shape) { listItem.appendChild(createMiniCanvas(drawItem)); }
         listItem.appendChild(name);
         listItem.appendChild(position);
         listItem.appendChild(color);
@@ -220,10 +243,23 @@ export function redrawCanvas() {
 }
 
 document.addEventListener("keydown", function(event) {
-    if (event.ctrlKey && event.key === "z") {
-        revertHistoryPop();
+    if (!event.ctrlKey && !event.metaKey) return;
+    const key = event.key.toLowerCase();
+
+    if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+    } else if (key === "y" || (key === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redo();
     }
 });
+
+// optional buttons, only used if the page has them
+const undoBtn = document.getElementById("undoBtn");
+if (undoBtn) undoBtn.addEventListener("click", undo);
+const redoBtn = document.getElementById("redoBtn");
+if (redoBtn) redoBtn.addEventListener("click", redo);
 
 export class Draw {
     constructor(color, lineWidth, position, ctx) {
@@ -364,8 +400,7 @@ function freeDrawMode() {
         if (!DOM.controls.FreeDrawMode || !DOM.controls.FreeDrawMode.checked) return;
         if (event.button !== 0) return;
 
-        const start = getMousePos(event);
-        const startPoint = new PositionObject(start.x, start.y);
+        const startPoint = getMousePos(event);
 
         activeLine = new FreeDraw(
             DOM.controls.color.value,
@@ -383,12 +418,15 @@ function freeDrawMode() {
         const p = getMousePos(event);
         const last = activeLine.pointsArray[activeLine.pointsArray.length - 1];
 
+        // Skip duplicate integer coordinates
+        if (p.x === last.x && p.y === last.y) return;
+
         if (activeLine.pointsArray.length === 1) {
             board.addDraw(activeLine);
             updateBoard();
         }
 
-        activeLine.pointsArray.push(new PositionObject(p.x, p.y));
+        activeLine.pointsArray.push(p);
 
         ctx.strokeStyle = activeLine.color;
         ctx.lineWidth = activeLine.lineWidth;
@@ -402,9 +440,13 @@ function freeDrawMode() {
 
     function finishStroke() {
         if (!activeLine) return;
+        const wasAdded = activeLine.pointsArray.length > 1;
         activeLine.isDrawing = false;
         activeLine = null;
-        createInstanceHistory(board);
+        if (wasAdded) {
+            createInstanceHistory(board);
+            updateBoard();
+        }
     }
 
     DOM.canvas.addEventListener("mouseup", finishStroke);
@@ -448,11 +490,13 @@ if (sendBoardBtn) {
 
 
 let history = [];
+let historyIndex = -1; // points at the snapshot that matches what's on screen right now
+
 createInstanceHistory(board);
 
-function createInstanceHistory(board) {
+function cloneBoard(sourceBoard) {
     let snapshot = new Board([]);
-    for (let draw of board.drawsList) {
+    for (let draw of sourceBoard.drawsList) {
         let copy = Object.assign(
             Object.create(Object.getPrototypeOf(draw)),
             draw
@@ -466,36 +510,50 @@ function createInstanceHistory(board) {
 
         snapshot.drawsList.push(copy);
     }
-    history.push(snapshot);
+    return snapshot;
+}
+
+// call this AFTER every change the user makes (draw, delete, finish a stroke)
+function createInstanceHistory(board) {
+    // if we undid some steps and then draw something new, the redo steps are gone
+    history.splice(historyIndex + 1);
+    history.push(cloneBoard(board));
+    historyIndex = history.length - 1;
     createHistoryRecordDocument();
 }
 
-function getHistory(index) {
-    return history.at(index);
-}
-
-function goBackToSnapShotHistory(index) {
-    let snapshot = getHistory(index);
-
+function restoreSnapshot(index) {
+    const snapshot = history[index];
     if (!snapshot) return;
 
-    board.setBoard([...snapshot.drawsList]);
-    createInstanceHistory(board);
+    historyIndex = index;
+    board.setBoard(cloneBoard(snapshot).drawsList);
     updateBoard();
     redrawCanvas();
+    createHistoryRecordDocument();
 }
 
-function revertHistoryPop() {
-    if (history.length < 2) return;
+function undo() {
+    if (historyIndex <= 0) return;
+    restoreSnapshot(historyIndex - 1);
+}
 
-    let snapshot = getHistory(history.length - 2);
-    board.setBoard([...snapshot.drawsList]);
+function redo() {
+    if (historyIndex >= history.length - 1) return;
+    restoreSnapshot(historyIndex + 1);
+}
+
+// clicking "Revert" on a snapshot just moves the pointer there (undo/redo still works from it)
+function goBackToSnapShotHistory(index) {
+    restoreSnapshot(index);
+}
+
+// used after loading a saved drawing so "undo" can't wipe it down to an empty canvas
+function resetHistory() {
+    history = [];
+    historyIndex = -1;
     createInstanceHistory(board);
-    console.log("change has been chnaged too " + history.length - 1);
-    updateBoard();
-    redrawCanvas();
 }
-
 
 function createHistoryRecordDocument() {
     let historyList = DOM.historyBox;
@@ -510,7 +568,7 @@ function createHistoryRecordDocument() {
 
         let text = document.createElement("p");
         text.className = "mb-0";
-        text.textContent = "Snapshot number: " + index;
+        text.textContent = "Snapshot number: " + index + (i === historyIndex ? "  (current)" : "");
 
         let revertButton = document.createElement("button");
         revertButton.className = "btn btn-outline-light btn-sm";
@@ -518,7 +576,6 @@ function createHistoryRecordDocument() {
 
         revertButton.addEventListener("click", function() {
             goBackToSnapShotHistory(i);
-            createHistoryRecordDocument();
         });
 
         record.appendChild(text);
@@ -528,7 +585,7 @@ function createHistoryRecordDocument() {
 }
 
 // ------------ Auto save make sure import
-// ------------ Auto save (editor page only)
+
 if (document.getElementById("drawingId")) {
     setInterval(() => {
         console.log("INTERVAL FIRED");
@@ -537,6 +594,7 @@ if (document.getElementById("drawingId")) {
 }
 
 loadDrawingFromPage();
+resetHistory();
 
 
 window.goBackToSnapShotHistory = goBackToSnapShotHistory;
