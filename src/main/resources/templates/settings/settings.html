@@ -135,10 +135,10 @@
                 class="drawing-item">
 
                 <div>
-                    <strong th:text="${shared.user?.username}"></strong>
+                    <strong th:text="${shared.user()?.username}"></strong>
 
                     <span class="text-secondary"
-                          th:text="' - ' + ${shared.permission.permission_type}">
+                          th:text="' - ' + ${shared.perm()}">
                     </span>
                 </div>
 
@@ -150,7 +150,7 @@
 
                     <input type="hidden"
                            name="userId"
-                           th:value="${shared.user.id}">
+                           th:value="${shared.user().id}">
 
                     <input type="submit"
                            class="btn btn-outline-danger btn-sm"

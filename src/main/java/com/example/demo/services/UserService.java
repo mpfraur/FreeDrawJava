@@ -1,20 +1,14 @@
-
 package com.example.demo.services;
 
-import com.example.demo.model.Draw;
-import com.example.demo.model.Drawings;
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class UserService {
-
-    //private final UserRepository userRepository = new UserRepositoryImpl();
 
     @Autowired
     private UserRepository userRepository;
@@ -51,29 +45,6 @@ public class UserService {
         return fetchedUser != null && user.getPassword().equals(fetchedUser.getPassword());
     }
 
-    public void createNewDrawing(User user, Drawings drawings) {
-        user.getDrawingList().add(drawings);
-    }
-
-
-    public void deleteDrawing(User user, int drawingID) {
-        for (int i = user.getDrawingList().size() - 1; i >= 0; i--) {
-            if (user.getDrawingList().get(i).getID() == drawingID) {
-                user.getDrawingList().remove(i);
-                break;
-            }
-        }
-    }
-
-
-    public void updateDrawing(User user, int drawingID, List<Draw> data) {
-        for (int i = 0; i < user.getDrawingList().size(); i++) {
-            if (user.getDrawingList().get(i).getID() == drawingID) {
-                user.getDrawingList().get(i).setContent(data);
-            }
-        }
-    }
-
     public User getUserByUsername(String name) {
         List<User> repo = userRepository.getAllUsersFromDatabase();
         for (int i = 0; i < repo.size(); i++) {
@@ -100,6 +71,4 @@ public class UserService {
         users.removeIf(user -> user.getId() == userId);
         return users;
     }
-
-
 }

@@ -1,7 +1,6 @@
 package com.example.demo.services;
 
-import com.example.demo.DTO.SharedDrawingDTO;
-import com.example.demo.DTO.SharedUserDTO;
+import com.example.demo.DTO.PermDrawingUser;
 import com.example.demo.DTO.UserDrawingDTO;
 import com.example.demo.model.*;
 import com.example.demo.repository.DrawingsRepository;
@@ -41,9 +40,9 @@ public class DrawingObjectService {
     }
 
     // ----------- Gets the Drawings shared by a user ID
-    public List<SharedDrawingDTO> getDrawingsSharedByUser(int userID) {
+    public List<PermDrawingUser> getDrawingsSharedByUser(int userID) {
         List<DrawingObject> AllDrawings = drawingsRepository.findAll();
-        List<SharedDrawingDTO> sharedWithUser = new ArrayList<>();
+        List<PermDrawingUser> sharedWithUser = new ArrayList<>();
 
         for (int i = 0; i < AllDrawings.size(); i++) {
             DrawingObject current = AllDrawings.get(i);
@@ -58,11 +57,11 @@ public class DrawingObjectService {
         return drawingsRepository.findAllByUserId(userID).stream().filter(d -> d.getDeleted_at() != null).toList();
     }
     // ----------- Parse into DTO
-    public SharedDrawingDTO parseDrawingIntoDTO(DrawingObject drawing, int userID) {
+    public PermDrawingUser parseDrawingIntoDTO(DrawingObject drawing, int userID) {
         PermissionsObject permission =
                 drawingsRepository.findPermission(drawing.getDrawing_id(), userID);
 
-        return new SharedDrawingDTO(permission, drawing);
+        return new PermDrawingUser(userService.getUserByID(userID), drawing, permission.getPermission_type());
     }
 
     //------------- Soft Delete
@@ -112,21 +111,13 @@ public class DrawingObjectService {
 
 
     // ------------ Fetch all Permissions based on a Drawing
-    public List<SharedUserDTO> parsePermissionDTO(List<PermissionsObject> permissions) {
-        return new ArrayList<SharedUserDTO>(permissions.stream().map(p -> new SharedUserDTO(p, userService.getUserByID(p.getUser_id()))).toList());
-    }
-
-    public List<SharedUserDTO> getPermissionByDrawingID(int drawingID) {
+    public List<PermDrawingUser> getPermissionByDrawingID(int drawingID) {
+        DrawingObject drawing = drawingsRepository.findById(drawingID);
         List<PermissionsObject> permissions =
                 drawingsRepository.findPermissionsByDrawingId(drawingID);
 
         return permissions.stream()
-                .map(p -> {
-                    System.out.println("perm=" + p.getPermission_id() + " user_id=" + p.getUser_id());
-                    User u = userService.getUserByID(p.getUser_id());
-                    System.out.println("-> user=" + u);
-                    return new SharedUserDTO(p, u);
-                })
+                .map(p -> new PermDrawingUser(userService.getUserByID(p.getUser_id()), drawing, p.getPermission_type()))
                 .toList();
     }
 

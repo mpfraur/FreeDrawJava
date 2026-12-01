@@ -1,7 +1,6 @@
 package com.example.demo.controller;
 
-import com.example.demo.DTO.SharedDrawingDTO;
-import com.example.demo.DTO.SharedUserDTO;
+import com.example.demo.DTO.PermDrawingUser;
 import com.example.demo.model.DrawingObject;
 import com.example.demo.model.Drawing_versionObject;
 import com.example.demo.model.PermissionsObject;
@@ -40,7 +39,7 @@ public class DrawingSettingsController {
         if (drawing.getUser_id() != user.getId()) return "redirect:/error404";
         model.addAttribute("drawing", drawing);
 
-        List<SharedUserDTO> sharedUserList = drawingObjectService.getPermissionByDrawingID(drawingID);
+        List<PermDrawingUser> sharedUserList = drawingObjectService.getPermissionByDrawingID(drawingID);
         List<Drawing_versionObject> versions = drawingObjectService.getAllDrawingVersions(drawingID);
         List<User> allUsers = userService.getAllUsersAcceptOne(user.getId());
 

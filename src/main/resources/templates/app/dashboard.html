@@ -123,7 +123,7 @@
 
         <!-- WRITE PERMISSION -->
         <div th:each="drawing : ${shared}"
-             th:if="${drawing.perm().permission_type.name() == 'WRITE'}"
+             th:if="${drawing.perm().name() == 'WRITE'}"
              class="drawing-item">
 
             <div>
@@ -156,7 +156,7 @@
 
         <!-- READ PERMISSION -->
         <div th:each="drawing : ${shared}"
-             th:unless="${drawing.perm().permission_type.name() == 'WRITE'}"
+             th:unless="${drawing.perm().name() == 'WRITE'}"
              class="drawing-item">
 
             <div>

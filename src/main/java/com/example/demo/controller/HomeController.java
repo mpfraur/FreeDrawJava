@@ -1,13 +1,12 @@
 package com.example.demo.controller;
 
-import com.example.demo.DTO.SharedDrawingDTO;
+import com.example.demo.DTO.PermDrawingUser;
 import com.example.demo.model.DrawingObject;
 import com.example.demo.model.User;
 import com.example.demo.services.DrawingObjectService;
 import com.example.demo.services.DrawingService;
 import com.example.demo.services.UserService;
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,7 +34,7 @@ public class HomeController {
             return "redirect:/login";
         }
         List<DrawingObject> userDrawings = drawingObjectService.getUsersDrawingByID(user.getId());
-        List<SharedDrawingDTO> userSharedDrawings = drawingObjectService.getDrawingsSharedByUser(user.getId());
+        List<PermDrawingUser> userSharedDrawings = drawingObjectService.getDrawingsSharedByUser(user.getId());
         List<DrawingObject> userDrawingsBin = drawingObjectService.drawingsInTheBin(user.getId());
 
         System.out.println(user.getUsername() + " ID: " + user.getId());

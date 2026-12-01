@@ -17,6 +17,25 @@
 
 <canvas id="canvas" width="800" height="600" style="border: 2px solid #6c757d; background-color: white;"></canvas>
 
+<form th:action="@{/settings/copy}" method="post" class="d-flex align-items-center gap-3 flex-wrap mt-3">
+
+  <input type="hidden" th:value="${drawingID}" name="drawingId">
+
+  <div class="form-check">
+    <input type="checkbox" name="isPrivate" value="true" id="isPrivateCheckbox" class="form-check-input">
+
+    <label class="form-check-label" for="isPrivateCheckbox">
+      Make it Private?
+    </label>
+  </div>
+
+  <input type="hidden" th:value="${versionID}" name="versionID">
+
+  <input type="hidden" th:value="${json_data_view}" name="jsonData">
+
+  <input type="submit" class="btn btn-primary btn-sm" value="Copy">
+</form>
+
 <script type="module" src="/navigation.js"></script>
 <script type="module" src="/gallery.js"></script>
 

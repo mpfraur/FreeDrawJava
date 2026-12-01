@@ -6,7 +6,6 @@ import com.example.demo.model.Drawing_versionObject;
 import com.example.demo.model.User;
 import com.example.demo.services.DrawingObjectService;
 import com.example.demo.services.DrawingService;
-import com.example.demo.services.GalleryService;
 import com.example.demo.services.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,8 +28,6 @@ public class GalleryController {
     @Autowired
     private UserService userService;
 
-    @Autowired
-    private GalleryService galleryService;
 
     @Autowired
     private DrawingObjectService drawingObjectService;
