@@ -1,5 +1,4 @@
-import {Shape} from "./script";
-
+import {redrawCanvas, Shape, updateBoard} from "./script.js";
 
 const controls = {
     sizeOfShape: document.getElementById("sizeOfShape"),
@@ -22,33 +21,68 @@ let DOM = {
 let isEditMode = DOM.controls.EditMode === true;
 
 function main() {
-    if (DOM.controls.EditMode === true) {
-        DOM.controls.sizeOfShape.disable();
-        DOM.controls.color.disable();
-        DOM.controls.isFilledToggle.disable();
-        DOM.controls.shapeOption.disable();
-        DOM.controls.FreeDrawMode.disable();
-    } else {
-        DOM.controls.sizeOfShape.enable();
-        DOM.controls.color.enable();
-        DOM.controls.isFilledToggle.enable();
-        DOM.controls.shapeOption.enable();
-        DOM.controls.FreeDrawMode.enable();
-    }
+    let selectedObject = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    // MOUSE DOWN
+    DOM.canvas.addEventListener("mousedown", function(event) {
+        if (!DOM.controls.EditMode.checked) return;
+
+        let coords = {
+            x: event.offsetX,
+            y: event.offsetY
+        };
+
+        let index = clickSelectorFunction(coords, board);
+
+        if (index === -1) {
+            selectedObject = null;
+            return;
+        }
+
+        selectedObject = board.drawsList[index];
+
+        offsetX = coords.x - selectedObject.position.x;
+        offsetY = coords.y - selectedObject.position.y;
+
+        board.drawsList.splice(index, 1);
+        board.drawsList.push(selectedObject);
+
+        redrawCanvas();
+    });
+
+    // MOUSE MOVE
+    DOM.canvas.addEventListener("mousemove", function(event) {
+        if (!selectedObject) return;
+
+        if (!DOM.controls.EditMode.checked) return;
+
+        selectedObject.position.x = event.offsetX - offsetX;
+        selectedObject.position.y = event.offsetY - offsetY;
+
+        redrawCanvas();
+    });
+
+    // MOUSE UP
+    DOM.canvas.addEventListener("mouseup", function() {
+        selectedObject = null;
+        updateBoard();
+    });
 }
 
 main();
 
 
-function clickSelectorFunction(clickCoordinates, canvas, board) {
-
-    for (let i = 0; i < board.drawsList.length; i++) {
-        let drawObject = board.drawsList.at(i);
-
-        if (drawObject instanceof Shape) {
-            // function to calculate if true
+export function clickSelectorFunction(clickCoordinates, board) {
+    for (let i = board.drawsList.length - 1; i >= 0; i--) {
+        let drawObject = board.drawsList[i];
+        if (CalculateIfSelectedObject(drawObject, clickCoordinates)) {
+            return i;
         }
     }
+
+    return -1;
 }
 
 function CalculateIfSelectedObject(drawObject, coordinates) {
@@ -83,6 +117,17 @@ function CalculateIfSelectedObject(drawObject, coordinates) {
         return isSelected;
     }
     return false;
+}
+
+
+// <------ This is to calculate the whole Array Point for FreeDraw -------- >
+function calculateDeltaOfArrayPoints(arrayPoints, mouseDelta) {
+    let newCalculatedArrayPoints = [];
+    for (let i = 0; i < arrayPoints.length; i++) {
+        let newPoint = { x: (arrayPoints[i].x + mouseDelta.offsetX), y: (arrayPoints[i].y + mouseDelta.offsetY)}
+        newCalculatedArrayPoints.push(newPoint);
+    }
+    return newCalculatedArrayPoints;
 }
 
 

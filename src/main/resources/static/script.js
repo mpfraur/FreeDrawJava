@@ -9,7 +9,8 @@ const controls = {
     strokeValue: document.getElementById("strokeValue"),
     shapeOption: document.getElementById("shapeOption"),
     Board: document.getElementById("Board"),
-    FreeDrawMode: document.getElementById("IsFreeDrawMode")
+    FreeDrawMode: document.getElementById("IsFreeDrawMode"),
+    EditMode: document.getElementById("EditMode")
 };
 
 let DOM = {
@@ -32,7 +33,22 @@ if (DOM.controls.FreeDrawMode) {
 // only touch settings when the controls actually exist (editor page, not view page)
 const hasControls = DOM.controls.sizeOfShape && DOM.controls.color
     && DOM.controls.isFilledToggle && DOM.controls.strokeValue
-    && DOM.controls.shapeOption && DOM.controls.FreeDrawMode;
+    && DOM.controls.shapeOption && DOM.controls.FreeDrawMode && DOM.controls.EditMode;
+
+let isEditMode = false;
+
+if (DOM.controls.EditMode) {
+    DOM.controls.EditMode.addEventListener("change", function () {
+        isEditMode = this.checked;
+
+        DOM.controls.sizeOfShape.disabled = isEditMode;
+        DOM.controls.color.disabled = isEditMode;
+        DOM.controls.isFilledToggle.disabled = isEditMode;
+        DOM.controls.strokeValue.disabled = isEditMode;
+        DOM.controls.shapeOption.disabled = isEditMode;
+        DOM.controls.FreeDrawMode.disabled = isEditMode;
+    });
+}
 
 if (hasControls) {
     if (localStorage.getItem("controls") !== null) {
@@ -68,6 +84,7 @@ if (DOM.canvas) {
 
     // code for Shapes here
     DOM.canvas.addEventListener("click", function(event) {
+        if (isEditMode) return;
         if (DOM.controls.FreeDrawMode && DOM.controls.FreeDrawMode.checked) {
             return;
         }
@@ -394,7 +411,9 @@ export class FreeDraw extends Draw {
 }
 
 function freeDrawMode() {
+    if (isEditMode) return;
     let activeLine = null;
+
 
     DOM.canvas.addEventListener("mousedown", function (event) {
         if (!DOM.controls.FreeDrawMode || !DOM.controls.FreeDrawMode.checked) return;
@@ -413,6 +432,7 @@ function freeDrawMode() {
     });
 
     DOM.canvas.addEventListener("mousemove", function (event) {
+        if (isEditMode) return;
         if (!activeLine || !activeLine.isDrawing) return;
 
         const p = getMousePos(event);
