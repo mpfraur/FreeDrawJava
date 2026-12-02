@@ -14,7 +14,7 @@
 
     <p hidden>drawing Data print: <span th:text="${JSON_test_print}" id="JsonString"></span></p>
 
-    <div class="d-flex align-items-start gap-3">
+    <div  class="d-flex justify-content-center align-items-start gap-3">
         <canvas id="canvas" width="800" height="600" style="border: 2px solid #6c757d; background-color: aliceblue"></canvas>
 
         <div id="historyContainer" class="card bg-dark text-light border-secondary flex-grow-1" style="height: 604px; overflow-y: auto;">
@@ -44,6 +44,9 @@
         <input type="checkbox" id="isFilledToggle">
         <label for="IsFreeDrawMode">Free Draw Mode</label>
         <input type="checkbox" id="IsFreeDrawMode">
+
+        <label for="EditMode"></label>
+        <input type="checkbox" id="EditMode">
         <input class="form-range w-auto" type="range" min="1" max="100" value="10" id="strokeValue">
     </div>
 
