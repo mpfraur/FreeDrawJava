@@ -12,15 +12,15 @@
 - [x] **R08** – Undo and redo the last drawing change.
 - [x] **R09** – Support multiple undo and redo operations.
 - [x] **R10** – Display a history of changes made to a drawing.
-- [ ] **R11** – Select multiple figures using Shift+click or a selection rectangle. Move, delete or recolor them together.
-- [ ] **R12** – Copy, cut, paste and duplicate figures.
+- [x] **R11** – Select multiple figures using Shift+click or a selection rectangle. Move, delete or recolor them together.
+- [x] **R12** – Copy, cut, paste and duplicate figures.
 - [ ] **R13** – Reorder layers by dragging figures in the object list.
 - [x] **R14** – Display a thumbnail for each figure in the object list.
 - [ ] **R15** – Provide an eyedropper tool and a palette containing the 10 most recently used colors.
 - [ ] **R16** – Zoom and pan the canvas without modifying logical coordinates.
 - [x] **R17** – Restore a drawing to the state associated with a selected history entry.
 - [ ] **R18** – Export drawings to SVG and JSON, and import drawings from JSON.
-- [ ] **R19** – Implement keyboard shortcuts (Delete, Ctrl+C/V/D, arrow keys) and a help panel opened with `?`.
+- [x] **R19** – Implement keyboard shortcuts (Delete, Ctrl+C/V/D, arrow keys) and a help panel opened with `?`.
 - [ ] **R20** – Support drawing and dragging figures on tablets and mobile devices.
 
 ---

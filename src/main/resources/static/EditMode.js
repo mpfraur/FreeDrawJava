@@ -1,4 +1,11 @@
-import {FreeDraw, redrawCanvas, Shape, updateBoard} from "./script.js";
+import {
+    createHistoryRecordDocument,
+    createInstanceHistory,
+    FreeDraw,
+    redrawCanvas,
+    Shape,
+    updateBoard
+} from "./script.js";
 
 const controls = {
     sizeOfShape: document.getElementById("sizeOfShape"),
@@ -40,6 +47,8 @@ function main() {
             x: event.offsetX,
             y: event.offsetY
         };
+
+
 
         let index = clickSelectorFunction(coords, board);
 
@@ -104,46 +113,72 @@ function main() {
         isDragging = false;
         selectedObject = null;
         updateBoard();
+        createInstanceHistory(board);
     });
 
     // copyPaste logic
-    DOM.canvas.addEventListener("keydown", function(event) {
+    document.addEventListener("keydown", function(event) {
+
+        // copy and Paste
         if (event.ctrlKey && event.key === "c") {
             copyCache = []; // clear out
             for (let i = 0; i < objectsSelected.length; i++) {
-                copyCache.push(structuredClone(objectsSelected[i]));
+                copyCache.push(cloneDraw(objectsSelected[i]));
             }
+            console.log("Copied Item")
         } else if (event.ctrlKey && event.key === "v") {
             if (copyCache.length === 0) return;
-            let mousePosition = {
-                x: event.offsetX,
-                y: event.offsetY
-            };
+
             let originalPosition = copyCache[0].position;
 
-            let differenceX = mousePosition.x - originalPosition.x;
-            let differenceY = mousePosition.y - originalPosition.y;
+            let displacement_X = coords.x - originalPosition.x;
+            let displacement_Y = coords.y - originalPosition.y;
 
-            objectsSelected = [];
             for (let i = 0; i < copyCache.length; i++) {
-                let newObject = structuredClone(copyCache[i]);
-                newObject.position.x += differenceX;
-                newObject.position.y += differenceY;
+                let drawObject = cloneDraw(copyCache[i]);
 
-                if (newObject instanceof FreeDraw) {
-                    newObject.pointsArray = calculateDeltaOfArrayPoints(
-                        newObject.pointsArray,
-                        {offsetX: differenceX, offsetY: differenceY}
-                    );
+                if (drawObject.pointsArray) {
+                    drawObject.position.x += displacement_X;
+                    drawObject.position.y += displacement_Y;
+
+                    drawObject.pointsArray = calculateDeltaOfArrayPoints(drawObject.pointsArray, { offsetX: displacement_X, offsetY: displacement_Y });
+                } else {
+                    drawObject.position.x += displacement_X;
+                    drawObject.position.y += displacement_Y;
                 }
-
-                board.addDraw(newObject);
-                objectsSelected.push(newObject);
+                console.log("Pasted item")
+                board.drawsList.push(drawObject);
             }
+            createInstanceHistory(board);
+
+        }
+        // delete
+        if (event.key === "Backspace") {
+            if (objectsSelected.length === 0) return;
+            if (objectsSelected.length > 0) {
+                for (let i = 0; i < objectsSelected.length; i++) {
+                    let currentObj = objectsSelected[i];
+                    let index = board.drawsList.indexOf(currentObj);
+                    if (index !== -1) {
+                        board.drawsList.splice(index, 1);
+                    }
+                }
+                createInstanceHistory(board);
+            } else {
+                let index = board.drawsList.indexOf(selectedObject);
+                if (index !== -1) {
+                    board.drawsList.splice(index, 1);
+                }
+            }
+            createInstanceHistory(board);
         }
         redrawCanvas();
         updateBoard();
     })
+
+
+
+
 }
 
 main();
@@ -203,6 +238,31 @@ function calculateDeltaOfArrayPoints(arrayPoints, mouseDelta) {
         newCalculatedArrayPoints.push(newPoint);
     }
     return newCalculatedArrayPoints;
+}
+
+
+function cloneDraw(drawObject) {
+    if (drawObject instanceof FreeDraw) {
+        let position = {
+            x: drawObject.position.x,
+            y: drawObject.position.y
+        };
+
+        let pointsArray = [];
+        for (let i = 0; i < drawObject.pointsArray.length; i++) {
+            pointsArray.push({
+                x: drawObject.pointsArray[i].x,
+                y: drawObject.pointsArray[i].y
+            });
+        }
+        return new FreeDraw(drawObject.color, drawObject.lineWidth, position, drawObject.ctx, drawObject.isDrawing, pointsArray);
+    } else {
+        let position = {
+            x: drawObject.position.x,
+            y: drawObject.position.y
+        };
+        return new Shape(drawObject.shape, drawObject.isFilled, drawObject.color, drawObject.lineWidth, position, drawObject.ctx, drawObject.size);
+    }
 }
 
 

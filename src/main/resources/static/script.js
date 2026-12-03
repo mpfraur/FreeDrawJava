@@ -534,7 +534,7 @@ function cloneBoard(sourceBoard) {
 }
 
 // call this AFTER every change the user makes (draw, delete, finish a stroke)
-function createInstanceHistory(board) {
+export function createInstanceHistory(board) {
     // if we undid some steps and then draw something new, the redo steps are gone
     history.splice(historyIndex + 1);
     history.push(cloneBoard(board));
@@ -575,7 +575,7 @@ function resetHistory() {
     createInstanceHistory(board);
 }
 
-function createHistoryRecordDocument() {
+export function createHistoryRecordDocument() {
     let historyList = DOM.historyBox;
     if (!historyList) return;
     historyList.innerHTML = "";
