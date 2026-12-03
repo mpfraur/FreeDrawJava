@@ -1,4 +1,4 @@
-import {redrawCanvas, Shape, updateBoard} from "./script.js";
+import {FreeDraw, redrawCanvas, Shape, updateBoard} from "./script.js";
 
 const controls = {
     sizeOfShape: document.getElementById("sizeOfShape"),
@@ -22,14 +22,21 @@ let isEditMode = DOM.controls.EditMode === true;
 
 function main() {
     let selectedObject = null;
+    let objectsSelected = [];
+    let isDragging = false;
+    let copyCache = [];
     let offsetX = 0;
     let offsetY = 0;
 
     // MOUSE DOWN
+    // MOUSE DOWN
+    let coords = {};
+
     DOM.canvas.addEventListener("mousedown", function(event) {
+        isDragging = true;
         if (!DOM.controls.EditMode.checked) return;
 
-        let coords = {
+        coords = {
             x: event.offsetX,
             y: event.offsetY
         };
@@ -37,38 +44,106 @@ function main() {
         let index = clickSelectorFunction(coords, board);
 
         if (index === -1) {
+            if (!event.shiftKey) {
+                objectsSelected = [];
+            }
             selectedObject = null;
             return;
         }
 
-        selectedObject = board.drawsList[index];
+        let drawObject = board.drawsList[index];
+
+        if (event.shiftKey) {
+            if (!objectsSelected.includes(drawObject)) {
+                objectsSelected.push(drawObject);
+            }
+        } else {
+            objectsSelected = [];
+            objectsSelected.push(drawObject);
+        }
+
+        selectedObject = drawObject;
 
         offsetX = coords.x - selectedObject.position.x;
         offsetY = coords.y - selectedObject.position.y;
 
         board.drawsList.splice(index, 1);
-        board.drawsList.push(selectedObject);
+        board.drawsList.push(drawObject);
 
         redrawCanvas();
     });
 
     // MOUSE MOVE
     DOM.canvas.addEventListener("mousemove", function(event) {
-        if (!selectedObject) return;
-
         if (!DOM.controls.EditMode.checked) return;
+        if (objectsSelected.length === 0) return;
+        if (!isDragging) return;
 
-        selectedObject.position.x = event.offsetX - offsetX;
-        selectedObject.position.y = event.offsetY - offsetY;
+        let calculatedDiff_X = event.offsetX - coords.x;
+        let calculatedDiff_Y = event.offsetY - coords.y;
+
+        for (let i = 0; i < objectsSelected.length; i++) {
+            let currentObject = objectsSelected[i];
+
+            currentObject.position.x += calculatedDiff_X;
+            currentObject.position.y += calculatedDiff_Y;
+
+            if (currentObject instanceof FreeDraw) {
+                currentObject.pointsArray = calculateDeltaOfArrayPoints(currentObject.pointsArray, {offsetX: calculatedDiff_X, offsetY: calculatedDiff_Y});
+            }
+        }
+
+        coords.x = event.offsetX;
+        coords.y = event.offsetY;
 
         redrawCanvas();
     });
 
     // MOUSE UP
     DOM.canvas.addEventListener("mouseup", function() {
+        isDragging = false;
         selectedObject = null;
         updateBoard();
     });
+
+    // copyPaste logic
+    DOM.canvas.addEventListener("keydown", function(event) {
+        if (event.ctrlKey && event.key === "c") {
+            copyCache = []; // clear out
+            for (let i = 0; i < objectsSelected.length; i++) {
+                copyCache.push(structuredClone(objectsSelected[i]));
+            }
+        } else if (event.ctrlKey && event.key === "v") {
+            if (copyCache.length === 0) return;
+            let mousePosition = {
+                x: event.offsetX,
+                y: event.offsetY
+            };
+            let originalPosition = copyCache[0].position;
+
+            let differenceX = mousePosition.x - originalPosition.x;
+            let differenceY = mousePosition.y - originalPosition.y;
+
+            objectsSelected = [];
+            for (let i = 0; i < copyCache.length; i++) {
+                let newObject = structuredClone(copyCache[i]);
+                newObject.position.x += differenceX;
+                newObject.position.y += differenceY;
+
+                if (newObject instanceof FreeDraw) {
+                    newObject.pointsArray = calculateDeltaOfArrayPoints(
+                        newObject.pointsArray,
+                        {offsetX: differenceX, offsetY: differenceY}
+                    );
+                }
+
+                board.addDraw(newObject);
+                objectsSelected.push(newObject);
+            }
+        }
+        redrawCanvas();
+        updateBoard();
+    })
 }
 
 main();
