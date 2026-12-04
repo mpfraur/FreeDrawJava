@@ -45,8 +45,16 @@
         <label for="IsFreeDrawMode">Free Draw Mode</label>
         <input type="checkbox" id="IsFreeDrawMode">
 
-        <label for="EditMode"></label>
+        <label for="EditMode">Edit Mode</label>
         <input type="checkbox" id="EditMode">
+
+        <div id="colorDropper">
+            <label for="eyeDropper">Eye Drop</label>
+            <input type="checkbox" id="eyeDropper">
+            <div id="pallet">
+
+            </div>
+        </div>
         <input class="form-range w-auto" type="range" min="1" max="100" value="10" id="strokeValue">
     </div>
 
@@ -68,6 +76,7 @@
 <script type="module" src="/autoSave.js"></script>
 <script type="module" src="/ExportService.js"></script>
 <script type="module" src="/EditMode.js"></script>
+<script type="module" src="/eyeDropperModule.js"></script>
 
 
 

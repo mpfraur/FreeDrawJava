@@ -16,7 +16,8 @@ const controls = {
     Board: document.getElementById("Board"),
     FreeDrawMode: document.getElementById("IsFreeDrawMode"),
 
-    EditMode: document.getElementById("EditMode")
+    EditMode: document.getElementById("EditMode"),
+    eyeDropper: document.getElementById("eyeDropper")
 };
 
 let DOM = {
@@ -28,6 +29,7 @@ let DOM = {
 let isEditMode = DOM.controls.EditMode === true;
 
 function main() {
+    if (DOM.controls.eyeDropper.checked) return;
     let selectedObject = null;
     let objectsSelected = [];
     let isDragging = false;
@@ -40,6 +42,7 @@ function main() {
     let coords = {};
 
     DOM.canvas.addEventListener("mousedown", function(event) {
+        if (DOM.controls.eyeDropper.checked) return; // <---- THIS is to disable edit when copying a color
         isDragging = true;
         if (!DOM.controls.EditMode.checked) return;
 
@@ -84,7 +87,7 @@ function main() {
 
     // MOUSE MOVE
     DOM.canvas.addEventListener("mousemove", function(event) {
-        if (!DOM.controls.EditMode.checked) return;
+        if (DOM.controls.eyeDropper.checked) return; // <---- THIS is to disable edit when copying a color
         if (objectsSelected.length === 0) return;
         if (!isDragging) return;
 

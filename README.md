@@ -14,7 +14,7 @@
 - [x] **R10** – Display a history of changes made to a drawing.
 - [x] **R11** – Select multiple figures using Shift+click or a selection rectangle. Move, delete or recolor them together.
 - [x] **R12** – Copy, cut, paste and duplicate figures.
-- [ ] **R13** – Reorder layers by dragging figures in the object list.
+- [x] **R13** – Reorder layers by dragging figures in the object list.
 - [x] **R14** – Display a thumbnail for each figure in the object list.
 - [ ] **R15** – Provide an eyedropper tool and a palette containing the 10 most recently used colors.
 - [ ] **R16** – Zoom and pan the canvas without modifying logical coordinates.
