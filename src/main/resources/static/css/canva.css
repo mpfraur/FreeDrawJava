@@ -1,0 +1,22 @@
+/* the only custom CSS: lock the page to the viewport, canvas area never scrolls */
+html, body {
+    height: 100%; overflow: hidden;
+}
+*, *::before, *::after {
+    transition: none !important; animation: none !important;
+}
+#leftBar   {
+    width: 220px;
+}
+#rightPanel > div {
+    width: 300px;
+}
+#viewport  {
+    --zoom: 1;
+}                       /* zoom hook: set this var from JS later */
+#stage     {
+    transform: scale(var(--zoom));
+}   /* scales around its center */
+#canvas    {
+    background-color: aliceblue; box-shadow: 0 0 0 2px #6c757d; display: block;
+}

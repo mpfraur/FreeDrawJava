@@ -43,8 +43,8 @@ function main() {
 
     DOM.canvas.addEventListener("mousedown", function(event) {
         if (DOM.controls.eyeDropper.checked) return; // <---- THIS is to disable edit when copying a color
-        isDragging = true;
         if (!DOM.controls.EditMode.checked) return;
+        isDragging = true;
 
         coords = {
             x: event.offsetX,
@@ -88,6 +88,7 @@ function main() {
     // MOUSE MOVE
     DOM.canvas.addEventListener("mousemove", function(event) {
         if (DOM.controls.eyeDropper.checked) return; // <---- THIS is to disable edit when copying a color
+        if (!DOM.controls.EditMode.checked) return;
         if (objectsSelected.length === 0) return;
         if (!isDragging) return;
 
@@ -113,15 +114,27 @@ function main() {
 
     // MOUSE UP
     DOM.canvas.addEventListener("mouseup", function() {
+        if (!isDragging) return;                      // always reset, even if edit mode flipped mid-drag
         isDragging = false;
+        if (DOM.controls.EditMode.checked && objectsSelected.length > 0) {
+            updateBoard();
+            createInstanceHistory(board);
+        }
         selectedObject = null;
-        updateBoard();
-        createInstanceHistory(board);
+    });
+
+    // REsetter reseets everything
+    DOM.controls.EditMode.addEventListener("change", function() {
+        if (!this.checked) {
+            objectsSelected = [];
+            selectedObject = null;
+            isDragging = false;
+        }
     });
 
     // copyPaste logic
     document.addEventListener("keydown", function(event) {
-
+        if (!DOM.controls.EditMode.checked) return;
         // copy and Paste
         if (event.ctrlKey && event.key === "c") {
             copyCache = []; // clear out

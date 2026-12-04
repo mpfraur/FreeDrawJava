@@ -84,10 +84,8 @@ if (DOM.canvas) {
 
     // code for Shapes here
     DOM.canvas.addEventListener("click", function(event) {
-        if (isEditMode) return;
-        if (DOM.controls.FreeDrawMode && DOM.controls.FreeDrawMode.checked) {
-            return;
-        }
+        if (DOM.controls.EditMode?.checked) return;
+        if (DOM.controls.FreeDrawMode?.checked) return;
 
         const mousePosition = getMousePos(event);
         drawShape(mousePosition);
@@ -411,12 +409,11 @@ export class FreeDraw extends Draw {
 }
 
 function freeDrawMode() {
-    if (isEditMode) return;
     let activeLine = null;
 
-
     DOM.canvas.addEventListener("mousedown", function (event) {
-        if (!DOM.controls.FreeDrawMode || !DOM.controls.FreeDrawMode.checked) return;
+        if (DOM.controls.EditMode?.checked) return;
+        if (!DOM.controls.FreeDrawMode?.checked) return;
         if (event.button !== 0) return;
 
         const startPoint = getMousePos(event);
@@ -432,7 +429,7 @@ function freeDrawMode() {
     });
 
     DOM.canvas.addEventListener("mousemove", function (event) {
-        if (isEditMode) return;
+        if (DOM.controls.EditMode?.checked) return;
         if (!activeLine || !activeLine.isDrawing) return;
 
         const p = getMousePos(event);
@@ -611,6 +608,41 @@ if (document.getElementById("drawingId")) {
         console.log("INTERVAL FIRED");
         autoSave(board.drawsList);
     }, 60000);
+}
+
+
+// --- SYNC
+
+function syncControlStates() {
+    const editOn = DOM.controls.EditMode?.checked ?? false;
+    const freeDrawOn = DOM.controls.FreeDrawMode?.checked ?? false;
+
+    if (editOn) {
+        DOM.controls.FreeDrawMode.checked = false;
+    }
+
+    DOM.controls.FreeDrawMode.disabled = editOn;
+    DOM.controls.color.disabled = editOn;
+    DOM.controls.strokeValue.disabled = editOn;
+
+    const disableShapeControls = editOn || freeDrawOn;
+    DOM.controls.sizeOfShape.disabled = disableShapeControls;
+    DOM.controls.isFilledToggle.disabled = disableShapeControls;
+    DOM.controls.shapeOption.disabled = disableShapeControls;
+}
+
+if (DOM.controls.FreeDrawMode) {
+    DOM.controls.FreeDrawMode.addEventListener("change", syncControlStates);
+}
+
+if (DOM.controls.EditMode) {
+    DOM.controls.EditMode.addEventListener("change", function () {
+        isEditMode = this.checked;
+        if (!this.checked && DOM.controls.eyeDropper) {
+            DOM.controls.eyeDropper.checked = false;
+        }
+        syncControlStates();
+    });
 }
 
 loadDrawingFromPage();
